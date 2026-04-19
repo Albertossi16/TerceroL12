@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Lecci&#243;n 12 &#8211; Conjuntos y Operaciones entre Conjuntos | Colegio Escolaris</title>
+    <meta name="description"
+        content="Gu&#237;a did&#225;ctica interactiva de Matem&#225;ticas - Lecci&#243;n 12: Conjuntos y Operaciones entre Conjuntos para Tercero B&#225;sico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --naranja: #db6015;
+            --amarillo: #f7be00;
+            --azul: #244b5a;
+            --rojo: #993921;
+            --bg: #f0f8ff;
+            --blanco: #fff;
+            --sombra: 0 8px 32px rgba(36, 75, 90, .12)
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw
+        }
+
+        .pres {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 40px 80px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .5s, transform .5s;
+            transform: translateX(60px);
+            overflow-y: auto
+        }
+
+        .slide::before,
+        .slide::after {
+            content: '';
+            flex: 1 1 auto;
+            min-height: 20px
+        }
+
+        .slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0)
+        }
+
+        .slide.exit-left {
+            opacity: 0;
+            transform: translateX(-60px)
+        }
+
+        .slide.exit-right {
+            opacity: 0;
+            transform: translateX(60px)
+        }
+
+        .nav-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 100;
+            background: var(--azul);
+            color: #fff;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2);
+            transition: all .3s
+        }
+
+        .nav-arrow:hover {
+            background: var(--naranja);
+            transform: translateY(-50%) scale(1.12)
+        }
+
+        .nav-arrow:active {
+            transform: translateY(-50%) scale(.95)
+        }
+
+        .nav-left {
+            left: 18px
+        }
+
+        .nav-right {
+            right: 18px
+        }
+
+        .nav-arrow:disabled {
+            opacity: .3;
+            cursor: default;
+            transform: translateY(-50%)
+        }
+
+        .nav-arrow:disabled:hover {
+            background: var(--azul);
+            transform: translateY(-50%)
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--naranja), var(--amarillo));
+            transition: width .4s;
+            z-index: 100;
+            border-radius: 0 3px 0 0
+        }
+
+        .slide-num {
+            position: fixed;
+            bottom: 14px;
+            right: 24px;
+            font-size: 13px;
+            color: var(--azul);
+            opacity: .7;
+            z-index: 100
+        }
+
+        h1 {
+            font-size: 2.4em;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 16px;
+            text-align: center;
+            line-height: 1.2
+        }
+
+        h2 {
+            font-size: 1.7em;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 14px;
+            text-align: center
+        }
+
+        h3 {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--naranja);
+            margin-bottom: 10px
+        }
+
+        p,
+        .desc {
+            font-size: 1.1em;
+            color: #333;
+            text-align: center;
+            line-height: 1.6;
+            max-width: 700px
+        }
+
+        .card {
+            background: var(--blanco);
+            border-radius: 20px;
+            padding: 36px 40px;
+            box-shadow: var(--sombra);
+            max-width: 780px;
+            width: 100%
+        }
+
+        .hl-orange {
+            background: linear-gradient(135deg, var(--naranja), var(--rojo));
+            color: #fff;
+            padding: 18px 32px;
+            border-radius: 14px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            margin: 16px auto;
+            max-width: 550px;
+            box-shadow: 0 4px 20px rgba(219, 96, 21, .3)
+        }
+
+        .hl-blue {
+            background: linear-gradient(135deg, var(--azul), #1a6b8a);
+            color: #fff;
+            padding: 18px 32px;
+            border-radius: 14px;
+            font-size: 1.3em;
+            font-weight: 700;
+            text-align: center;
+            margin: 16px auto;
+            max-width: 550px
+        }
+
+        .hl-green {
+            background: linear-gradient(135deg, #2d8659, #45b87f);
+            color: #fff;
+            padding: 16px 28px;
+            border-radius: 14px;
+            font-size: 1.2em;
+            font-weight: 700;
+            text-align: center;
+            margin: 14px auto;
+            max-width: 550px
+        }
+
+        .obj-list {
+            list-style: none;
+            text-align: left;
+            max-width: 600px;
+            margin: 0 auto
+        }
+
+        .obj-list li {
+            padding: 12px 18px;
+            margin: 8px 0;
+            background: var(--bg);
+            border-left: 5px solid var(--naranja);
+            border-radius: 0 12px 12px 0;
+            font-size: 1.05em;
+            color: var(--azul);
+            transition: transform .2s
+        }
+
+        .obj-list li:hover {
+            transform: translateX(6px)
+        }
+
+        .badge {
+            display: inline-block;
+            background: var(--amarillo);
+            color: var(--azul);
+            padding: 4px 14px;
+            border-radius: 20px;
+            font-size: .85em;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .emoji-big {
+            font-size: 3em;
+            margin-bottom: 12px;
+            display: block;
+            text-align: center
+        }
+
+        .anim-float {
+            animation: floaty 3s ease-in-out infinite
+        }
+
+        @keyframes floaty {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-8px)
+            }
+        }
+
+        .anim-pulse {
+            animation: pulse 2s ease-in-out infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.04)
+            }
+        }
+
+        .example-box {
+            background: var(--bg);
+            border-radius: 14px;
+            padding: 16px 20px;
+            margin: 10px auto;
+            max-width: 600px;
+            text-align: left
+        }
+
+        .example-box .ex-label {
+            font-weight: 700;
+            color: var(--naranja);
+            margin-bottom: 6px;
+            font-size: 1em
+        }
+
+        .sym {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--naranja);
+            text-align: center;
+            margin: 8px 0
+        }
+
+        .sym-read {
+            font-size: 1.15em;
+            color: var(--azul);
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 10px
+        }
+
+        .enum {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--azul);
+            text-align: center;
+            background: var(--bg);
+            padding: 14px 24px;
+            border-radius: 12px;
+            margin: 10px auto;
+            max-width: 520px;
+            border-left: 5px solid var(--naranja)
+        }
+
+        .enum .res {
+            color: var(--naranja)
+        }
+
+        .qbox {
+            max-width: 650px;
+            width: 100%
+        }
+
+        .q-item {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--bg);
+            border-radius: 14px
+        }
+
+        .q-text {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: var(--azul);
+            margin-bottom: 12px;
+            text-align: center
+        }
+
+        .q-opts {
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .q-btn {
+            background: var(--blanco);
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 12px 18px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all .3s;
+            text-align: left;
+            font-family: inherit
+        }
+
+        .q-btn:hover:not(:disabled) {
+            border-color: var(--naranja);
+            background: #fff8f0
+        }
+
+        .q-btn.ok {
+            background: #e6f9ee;
+            border-color: #2d8659;
+            color: #2d8659;
+            font-weight: 600
+        }
+
+        .q-btn.no {
+            background: #fde8e8;
+            border-color: var(--rojo);
+            color: var(--rojo)
+        }
+
+        .q-fb {
+            margin-top: 10px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: .95em;
+            display: none;
+            text-align: center
+        }
+
+        .q-fb.show {
+            display: block
+        }
+
+        .q-fb.good {
+            background: #e6f9ee;
+            color: #1a6b3a;
+            border: 1px solid #b2e4c8
+        }
+
+        .q-fb.bad {
+            background: #fde8e8;
+            color: var(--rojo);
+            border: 1px solid #f5c2c2
+        }
+
+        .retry {
+            display: none;
+            margin: 10px auto 0;
+            padding: 8px 24px;
+            background: var(--naranja);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: .95em;
+            font-weight: 600;
+            font-family: inherit
+        }
+
+        .retry:hover {
+            background: var(--rojo)
+        }
+
+        .g-card {
+            background: var(--blanco);
+            border: 2px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 16px;
+            margin: 8px 0;
+            text-align: center;
+            transition: all .3s
+        }
+
+        .g-card:hover {
+            border-color: var(--amarillo);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .08)
+        }
+
+        .g-expr {
+            font-size: 1.2em;
+            font-weight: 700;
+            color: var(--azul);
+            margin-bottom: 10px
+        }
+
+        .g-opts {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            flex-wrap: wrap
+        }
+
+        .g-opts button {
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            background: #fff;
+            cursor: pointer;
+            font-size: .9em;
+            font-weight: 600;
+            transition: all .3s;
+            font-family: inherit
+        }
+
+        .g-opts button:hover:not(:disabled) {
+            border-color: var(--naranja)
+        }
+
+        .g-opts button.ok {
+            background: #e6f9ee;
+            border-color: #2d8659;
+            color: #2d8659
+        }
+
+        .g-opts button.no {
+            background: #fde8e8;
+            border-color: var(--rojo);
+            color: var(--rojo)
+        }
+
+        .g-fb {
+            font-size: .9em;
+            margin-top: 6px;
+            min-height: 20px;
+            font-weight: 600
+        }
+
+        .meta-list {
+            list-style: none;
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: left
+        }
+
+        .meta-list li {
+            padding: 14px 18px;
+            margin: 10px 0;
+            background: var(--blanco);
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .06);
+            font-size: 1.05em;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .meta-list li .ic {
+            font-size: 1.5em
+        }
+
+        .kw-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            max-width: 650px;
+            margin: 10px auto
+        }
+
+        .kw-card {
+            background: var(--blanco);
+            border: 2px solid var(--amarillo);
+            border-radius: 14px;
+            padding: 18px;
+            text-align: center;
+            transition: transform .3s, box-shadow .3s
+        }
+
+        .kw-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .1)
+        }
+
+        .kw-card strong {
+            display: block;
+            font-size: 1.15em;
+            color: var(--naranja);
+            margin-bottom: 6px
+        }
+
+        .kw-card span {
+            font-size: .95em;
+            color: #555
+        }
+
+        .venn-container {
+            display: flex;
+            justify-content: center;
+            margin: 12px auto;
+            max-width: 600px
+        }
+
+        @media(max-width:700px) {
+            .slide {
+                padding: 24px 50px
+            }
+
+            h1 {
+                font-size: 1.6em
+            }
+
+            h2 {
+                font-size: 1.3em
+            }
+
+            .nav-arrow {
+                width: 42px;
+                height: 42px;
+                font-size: 18px
+            }
+
+            .nav-left {
+                left: 6px
+            }
+
+            .nav-right {
+                right: 6px
+            }
+
+            .kw-grid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="pres" id="pres">
+
+        <!-- S0: Portada -->
+        <div class="slide active">
+            <div class="card"
+                style="background:linear-gradient(135deg,var(--azul),#1a6b8a);color:#fff;text-align:center;padding:44px">
+                <div class="badge">Matem&#225;tica &#183; Tercero B&#225;sico &#183; Lecci&#243;n 12</div>
+                <h1 style="color:#fff;margin-top:10px">Conjuntos y Operaciones<br>entre Conjuntos</h1>
+                <div class="venn-container anim-float">
+                    <svg width="300" height="220" viewBox="0 0 300 220">
+                        <circle cx="110" cy="120" r="70" fill="rgba(219,96,21,.25)" stroke="#db6015"
+                            stroke-width="2.5" />
+                        <circle cx="190" cy="120" r="70" fill="rgba(247,190,0,.25)" stroke="#f7be00"
+                            stroke-width="2.5" />
+                        <text x="110" y="30" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">A</text>
+                        <text x="190" y="30" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">B</text>
+                        <text x="80" y="115" font-size="15" fill="#fff">1</text>
+                        <text x="80" y="138" font-size="15" fill="#fff">2</text>
+                        <text x="150" y="120" font-size="15" fill="#fff" text-anchor="middle">3</text>
+                        <text x="215" y="115" font-size="15" fill="#fff">4</text>
+                        <text x="215" y="138" font-size="15" fill="#fff">5</text>
+                    </svg>
+                </div>
+                <p style="color:rgba(255,255,255,.9);font-size:1.15em;margin-top:14px">Los conjuntos nos ayudan a
+                    <strong>organizar</strong><br>y <strong>relacionar</strong> informaci&#243;n.
+                </p>
+            </div>
+        </div>
+
+        <!-- S1: Objetivos -->
+        <div class="slide">
+            <span class="emoji-big anim-float">&#127919;</span>
+            <h2>Objetivos de Aprendizaje</h2>
+            <ul class="obj-list">
+                <li>&#10004; Comprender el <strong>concepto de conjunto</strong>.</li>
+                <li>&#10004; Representar conjuntos en forma <strong>enumerativa</strong>.</li>
+                <li>&#10004; Interpretar <strong>diagramas de Venn</strong>.</li>
+                <li>&#10004; Aplicar <strong>operaciones entre conjuntos</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- S2: Conocimientos previos -->
+        <div class="slide">
+            <span class="emoji-big anim-float">&#129504;</span>
+            <h2>Activaci&#243;n de Conocimientos Previos</h2>
+            <div class="card" style="text-align:left">
+                <h3>Reflexiona:</h3>
+                <ul class="obj-list" style="margin-top:10px">
+                    <li>&#128313; &#191;Qu&#233; significa agrupar elementos que tienen algo en com&#250;n?</li>
+                    <li>&#128313; &#191;Podemos organizar objetos seg&#250;n sus caracter&#237;sticas?</li>
+                    <li>&#128313; &#191;C&#243;mo podr&#237;amos representar esos grupos?</li>
+                </ul>
+                <p style="text-align:center;margin-top:18px;color:var(--naranja);font-weight:600">&#161;Estas ideas
+                    ser&#225;n tu base para esta lecci&#243;n!</p>
+            </div>
+        </div>
+
+        <!-- S3: Definicion de conjunto -->
+        <div class="slide">
+            <span class="emoji-big">&#128204;</span>
+            <h2>&#191;Qu&#233; es un Conjunto?</h2>
+            <div class="card">
+                <p style="font-size:1.15em">Un <strong>conjunto</strong> es una colecci&#243;n de elementos <strong>bien
+                        definidos</strong>. Se representan con letras may&#250;sculas.</p>
+                <div class="hl-blue" style="margin-top:16px;font-size:1.1em">Representaci&#243;n enumerativa: se listan
+                    los elementos entre llaves.</div>
+                <div class="example-box" style="margin-top:16px">
+                    <div class="ex-label">Ejemplo:</div>
+                    <p style="text-align:left;margin:6px 0"><strong>A</strong> = {1, 2, 3, 4}</p>
+                    <p style="text-align:left;margin:6px 0"><strong>B</strong> = {rojo, azul, verde}</p>
+                    <p style="text-align:left;margin:6px 0;color:#555;font-size:.95em">Los elementos se separan con
+                        comas y se encierran entre llaves { }.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S4: Diagrama de Venn intro -->
+        <div class="slide">
+            <span class="emoji-big">&#128202;</span>
+            <h2>Diagrama de Venn</h2>
+            <div class="card">
+                <p style="font-size:1.1em">Es una representaci&#243;n <strong>gr&#225;fica</strong> de conjuntos usando
+                    <strong>c&#237;rculos</strong> dentro de un rect&#225;ngulo (conjunto universal).
+                </p>
+                <div class="venn-container" style="margin-top:16px">
+                    <svg width="320" height="210" viewBox="0 0 320 210">
+                        <rect x="5" y="5" width="310" height="200" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <circle cx="160" cy="115" r="70" fill="rgba(219,96,21,.15)" stroke="#db6015"
+                            stroke-width="2.5" />
+                        <text x="160" y="38" font-size="16" font-weight="700" fill="#db6015"
+                            text-anchor="middle">A</text>
+                        <text x="130" y="100" font-size="15" fill="var(--azul)" text-anchor="middle">1</text>
+                        <text x="160" y="120" font-size="15" fill="var(--azul)" text-anchor="middle">2</text>
+                        <text x="190" y="100" font-size="15" fill="var(--azul)" text-anchor="middle">3</text>
+                        <text x="160" y="145" font-size="15" fill="var(--azul)" text-anchor="middle">4</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:8px">Los elementos se colocan <strong>dentro</strong>
+                    del c&#237;rculo. La etiqueta del conjunto va <strong>fuera</strong>.</p>
+            </div>
+        </div>
+
+        <!-- S5: Union concepto -->
+        <div class="slide">
+            <span class="emoji-big">&#128309;</span>
+            <h2>Uni&#243;n de Conjuntos</h2>
+            <div class="card">
+                <div class="sym">A &#8746; B</div>
+                <div class="sym-read">Se lee: "A uni&#243;n B"</div>
+                <p style="font-size:1.1em">Es el conjunto de todos los elementos que pertenecen a <strong>A</strong>, a
+                    <strong>B</strong>, o a <strong>ambos</strong>.
+                </p>
+                <div class="hl-orange" style="margin-top:16px">Incluye TODO lo que est&#225; en cualquiera de los dos
+                    conjuntos.</div>
+            </div>
+        </div>
+
+        <!-- S6: Union ejemplo -->
+        <div class="slide">
+            <h2>Uni&#243;n &#8211; Ejemplo Enumerativo</h2>
+            <div class="card">
+                <div class="enum">A = {1, 2, 3}</div>
+                <div class="enum">B = {3, 4, 5}</div>
+                <div class="enum" style="border-left-color:var(--amarillo);margin-top:18px">A &#8746; B = <span
+                        class="res">{1, 2, 3, 4, 5}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Nota:</div>
+                    <p style="text-align:left">El elemento <strong>3</strong> est&#225; en ambos conjuntos, pero en la
+                        uni&#243;n se escribe <strong>una sola vez</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S7: Union diagrama -->
+        <div class="slide">
+            <h2>Uni&#243;n &#8211; Diagrama de Venn</h2>
+            <div class="card">
+                <p style="margin-bottom:10px">Se <strong>sombrea todo A y todo B</strong>:</p>
+                <div class="venn-container">
+                    <svg width="340" height="220" viewBox="0 0 340 220">
+                        <rect x="5" y="5" width="330" height="210" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <circle cx="130" cy="120" r="72" fill="rgba(219,96,21,.3)" stroke="#db6015"
+                            stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="rgba(247,190,0,.3)" stroke="#f7be00"
+                            stroke-width="2.5" />
+                        <text x="80" y="50" font-size="16" font-weight="700" fill="#db6015">A</text>
+                        <text x="255" y="50" font-size="16" font-weight="700" fill="#b8960a">B</text>
+                        <text x="98" y="110" font-size="15" fill="var(--azul)">1</text>
+                        <text x="98" y="135" font-size="15" fill="var(--azul)">2</text>
+                        <text x="170" y="120" font-size="15" fill="var(--azul)" text-anchor="middle"
+                            font-weight="700">3</text>
+                        <text x="242" y="110" font-size="15" fill="var(--azul)">4</text>
+                        <text x="242" y="135" font-size="15" fill="var(--azul)">5</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">La regi&#243;n sombreada (ambos c&#237;rculos
+                    completos) representa <strong>A &#8746; B</strong>.</p>
+            </div>
+        </div>
+
+        <!-- S8: Interseccion concepto -->
+        <div class="slide">
+            <span class="emoji-big">&#128994;</span>
+            <h2>Intersecci&#243;n de Conjuntos</h2>
+            <div class="card">
+                <div class="sym">A &#8745; B</div>
+                <div class="sym-read">Se lee: "A intersecci&#243;n B"</div>
+                <p style="font-size:1.1em">Es el conjunto de elementos que pertenecen a <strong>A</strong> y a
+                    <strong>B</strong> <strong>al mismo tiempo</strong>.
+                </p>
+                <div class="hl-green" style="margin-top:16px">Solo incluye los elementos COMUNES a ambos conjuntos.
+                </div>
+            </div>
+        </div>
+
+        <!-- S9: Interseccion ejemplo -->
+        <div class="slide">
+            <h2>Intersecci&#243;n &#8211; Ejemplo Enumerativo</h2>
+            <div class="card">
+                <div class="enum">A = {2, 3, 5}</div>
+                <div class="enum">B = {3, 5, 7}</div>
+                <div class="enum" style="border-left-color:#2d8659;margin-top:18px">A &#8745; B = <span class="res">{3,
+                        5}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Nota:</div>
+                    <p style="text-align:left">Solo el <strong>3</strong> y el <strong>5</strong> est&#225;n en ambos
+                        conjuntos. Los dem&#225;s elementos NO forman parte de la intersecci&#243;n.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S10: Interseccion diagrama -->
+        <div class="slide">
+            <h2>Intersecci&#243;n &#8211; Diagrama de Venn</h2>
+            <div class="card">
+                <p style="margin-bottom:10px">Se sombrea <strong>solo la regi&#243;n com&#250;n</strong>:</p>
+                <div class="venn-container">
+                    <svg width="340" height="220" viewBox="0 0 340 220">
+                        <rect x="5" y="5" width="330" height="210" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <defs>
+                            <clipPath id="clipA10">
+                                <circle cx="130" cy="120" r="72" />
+                            </clipPath>
+                        </defs>
+                        <circle cx="130" cy="120" r="72" fill="none" stroke="#db6015" stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="rgba(46,134,89,.3)" clip-path="url(#clipA10)" />
+                        <text x="80" y="50" font-size="16" font-weight="700" fill="#db6015">A</text>
+                        <text x="255" y="50" font-size="16" font-weight="700" fill="#b8960a">B</text>
+                        <text x="98" y="115" font-size="15" fill="var(--azul)">2</text>
+                        <text x="160" y="110" font-size="15" fill="var(--azul)" text-anchor="middle"
+                            font-weight="700">3</text>
+                        <text x="180" y="130" font-size="15" fill="var(--azul)" text-anchor="middle"
+                            font-weight="700">5</text>
+                        <text x="242" y="120" font-size="15" fill="var(--azul)">7</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">Solo la zona donde ambos c&#237;rculos se cruzan
+                    representa <strong>A &#8745; B</strong>.</p>
+            </div>
+        </div>
+        <!-- S11: Diferencia concepto -->
+        <div class="slide">
+            <span class="emoji-big">&#128992;</span>
+            <h2>Diferencia de Conjuntos</h2>
+            <div class="card">
+                <div class="sym">A &#8722; B</div>
+                <div class="sym-read">Se lee: "A menos B"</div>
+                <p style="font-size:1.1em">Son los elementos que pertenecen a <strong>A</strong> pero que
+                    <strong>NO</strong>
+                    pertenecen a <strong>B</strong>.
+                </p>
+                <div class="hl-orange" style="margin-top:16px">Solo lo que est&#225; en A y NO en B.</div>
+            </div>
+        </div>
+
+        <!-- S12: Diferencia ejemplo -->
+        <div class="slide">
+            <h2>Diferencia &#8211; Ejemplo Enumerativo</h2>
+            <div class="card">
+                <div class="enum">A = {1, 2, 3, 4}</div>
+                <div class="enum">B = {3, 4, 5}</div>
+                <div class="enum" style="border-left-color:var(--amarillo);margin-top:18px">A &#8722; B = <span
+                        class="res">{1,
+                        2}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Nota:</div>
+                    <p style="text-align:left">El <strong>3</strong> y el <strong>4</strong> est&#225;n en ambos,
+                        as&#237; que
+                        se <strong>eliminan</strong>. Solo quedan el 1 y el 2 que est&#225;n &#250;nicamente en A.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S13: Diferencia diagrama -->
+        <div class="slide">
+            <h2>Diferencia &#8211; Diagrama de Venn</h2>
+            <div class="card">
+                <p style="margin-bottom:10px">Se sombrea <strong>la parte de A que no intersecta con B</strong>:</p>
+                <div class="venn-container">
+                    <svg width="340" height="220" viewBox="0 0 340 220">
+                        <rect x="5" y="5" width="330" height="210" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <defs>
+                            <clipPath id="clipB13">
+                                <circle cx="210" cy="120" r="72" />
+                            </clipPath>
+                        </defs>
+                        <circle cx="130" cy="120" r="72" fill="rgba(219,96,21,.3)" stroke="#db6015"
+                            stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <circle cx="130" cy="120" r="71" fill="white" clip-path="url(#clipB13)" />
+                        <circle cx="210" cy="120" r="72" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <circle cx="130" cy="120" r="72" fill="none" stroke="#db6015" stroke-width="2.5" />
+                        <text x="80" y="50" font-size="16" font-weight="700" fill="#db6015">A</text>
+                        <text x="255" y="50" font-size="16" font-weight="700" fill="#b8960a">B</text>
+                        <text x="98" y="110" font-size="15" fill="var(--azul)" font-weight="700">1</text>
+                        <text x="98" y="135" font-size="15" fill="var(--azul)" font-weight="700">2</text>
+                        <text x="163" y="115" font-size="15" fill="#999" text-anchor="middle">3</text>
+                        <text x="177" y="135" font-size="15" fill="#999" text-anchor="middle">4</text>
+                        <text x="242" y="120" font-size="15" fill="#999">5</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">La zona sombreada (solo A, sin la parte compartida)
+                    representa <strong>A &#8722; B</strong>.</p>
+            </div>
+        </div>
+
+        <!-- S14: Dif simetrica concepto -->
+        <div class="slide">
+            <span class="emoji-big">&#128310;</span>
+            <h2>Diferencia Sim&#233;trica</h2>
+            <div class="card">
+                <div class="sym">A &#9651; B</div>
+                <div class="sym-read">Se lee: "A diferencia sim&#233;trica B"</div>
+                <p style="font-size:1.1em">Son los elementos que pertenecen a <strong>A</strong> o a <strong>B</strong>,
+                    pero
+                    <strong>NO a ambos</strong>.
+                </p>
+                <div class="hl-blue" style="margin-top:16px">Todo lo que NO es com&#250;n entre A y B.</div>
+            </div>
+        </div>
+
+        <!-- S15: Dif simetrica ejemplo -->
+        <div class="slide">
+            <h2>Diferencia Sim&#233;trica &#8211; Ejemplo</h2>
+            <div class="card">
+                <div class="enum">A = {1, 2, 3}</div>
+                <div class="enum">B = {3, 4, 5}</div>
+                <div class="enum" style="border-left-color:var(--amarillo);margin-top:18px">A &#9651; B = <span
+                        class="res">{1,
+                        2, 4, 5}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Nota:</div>
+                    <p style="text-align:left">El <strong>3</strong> est&#225; en ambos conjuntos, por eso se
+                        <strong>excluye</strong>. Solo quedan los elementos que est&#225;n en uno pero no en el otro.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S16: Dif simetrica diagrama -->
+        <div class="slide">
+            <h2>Diferencia Sim&#233;trica &#8211; Diagrama</h2>
+            <div class="card">
+                <p style="margin-bottom:10px">Se sombrean <strong>las partes exclusivas</strong> de cada conjunto:</p>
+                <div class="venn-container">
+                    <svg width="340" height="220" viewBox="0 0 340 220">
+                        <rect x="5" y="5" width="330" height="210" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <defs>
+                            <clipPath id="clipA16">
+                                <circle cx="130" cy="120" r="72" />
+                            </clipPath>
+                        </defs>
+                        <circle cx="130" cy="120" r="72" fill="rgba(219,96,21,.3)" stroke="#db6015"
+                            stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="rgba(247,190,0,.3)" stroke="#f7be00"
+                            stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="71" fill="white" clip-path="url(#clipA16)" />
+                        <circle cx="130" cy="120" r="72" fill="none" stroke="#db6015" stroke-width="2.5" />
+                        <circle cx="210" cy="120" r="72" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <text x="80" y="50" font-size="16" font-weight="700" fill="#db6015">A</text>
+                        <text x="255" y="50" font-size="16" font-weight="700" fill="#b8960a">B</text>
+                        <text x="98" y="110" font-size="15" fill="var(--azul)" font-weight="700">1</text>
+                        <text x="98" y="135" font-size="15" fill="var(--azul)" font-weight="700">2</text>
+                        <text x="170" y="120" font-size="13" fill="#bbb" text-anchor="middle">3</text>
+                        <text x="242" y="110" font-size="15" fill="var(--azul)" font-weight="700">4</text>
+                        <text x="242" y="135" font-size="15" fill="var(--azul)" font-weight="700">5</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">La regi&#243;n central (intersecci&#243;n) queda
+                    SIN
+                    sombrear.</p>
+            </div>
+        </div>
+
+        <!-- S17: Complemento concepto -->
+        <div class="slide">
+            <span class="emoji-big">&#128308;</span>
+            <h2>Complemento de un Conjunto</h2>
+            <div class="card">
+                <div class="sym">A&#7580;</div>
+                <div class="sym-read">Se lee: "A complemento"</div>
+                <p style="font-size:1.1em">Son los elementos del <strong>conjunto universal U</strong> que
+                    <strong>NO</strong>
+                    pertenecen a <strong>A</strong>.
+                </p>
+                <div class="hl-orange" style="margin-top:16px">Todo lo que est&#225; en U pero NO en A.</div>
+            </div>
+        </div>
+
+        <!-- S18: Complemento ejemplo -->
+        <div class="slide">
+            <h2>Complemento &#8211; Ejemplo Enumerativo</h2>
+            <div class="card">
+                <div class="enum">U = {1, 2, 3, 4, 5}</div>
+                <div class="enum">A = {2, 4}</div>
+                <div class="enum" style="border-left-color:#993921;margin-top:18px">A&#7580; = <span class="res">{1, 3,
+                        5}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Nota:</div>
+                    <p style="text-align:left">El <strong>2</strong> y el <strong>4</strong> pertenecen a A, as&#237;
+                        que en el
+                        complemento quedan todos los dem&#225;s elementos de U: <strong>1, 3 y 5</strong>.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- S19: Complemento diagrama -->
+        <div class="slide">
+            <h2>Complemento &#8211; Diagrama de Venn</h2>
+            <div class="card">
+                <p style="margin-bottom:10px">Se sombrea <strong>la regi&#243;n fuera de A</strong> dentro de U:</p>
+                <div class="venn-container">
+                    <svg width="340" height="220" viewBox="0 0 340 220">
+                        <rect x="5" y="5" width="330" height="210" rx="12" fill="rgba(153,57,33,.15)"
+                            stroke="var(--azul)" stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <circle cx="170" cy="120" r="70" fill="white" stroke="#db6015" stroke-width="2.5" />
+                        <text x="170" y="42" font-size="16" font-weight="700" fill="#db6015"
+                            text-anchor="middle">A</text>
+                        <text x="150" y="115" font-size="15" fill="var(--azul)" text-anchor="middle">2</text>
+                        <text x="190" y="115" font-size="15" fill="var(--azul)" text-anchor="middle">4</text>
+                        <text x="40" y="115" font-size="15" fill="var(--rojo)" font-weight="700">1</text>
+                        <text x="40" y="145" font-size="15" fill="var(--rojo)" font-weight="700">3</text>
+                        <text x="300" y="120" font-size="15" fill="var(--rojo)" font-weight="700">5</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">La zona sombreada (fuera del c&#237;rculo A, dentro
+                    de U) =
+                    <strong>A&#7580;</strong>.
+                </p>
+            </div>
+        </div>
+
+        <!-- S20: Tres conjuntos intro -->
+        <div class="slide">
+            <span class="emoji-big">&#128311;</span>
+            <h2>Operaciones con Tres Conjuntos</h2>
+            <div class="card">
+                <p style="font-size:1.1em;margin-bottom:14px">Cuando trabajamos con <strong>tres conjuntos</strong>, el
+                    diagrama
+                    de Venn tiene <strong>tres c&#237;rculos</strong> que se cruzan entre s&#237;.</p>
+                <div class="venn-container">
+                    <svg width="300" height="250" viewBox="0 0 300 250">
+                        <rect x="5" y="5" width="290" height="240" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <circle cx="120" cy="100" r="62" fill="rgba(219,96,21,.15)" stroke="#db6015" stroke-width="2" />
+                        <circle cx="180" cy="100" r="62" fill="rgba(247,190,0,.15)" stroke="#f7be00" stroke-width="2" />
+                        <circle cx="150" cy="155" r="62" fill="rgba(36,75,90,.15)" stroke="#244b5a" stroke-width="2" />
+                        <text x="68" y="30" font-size="15" font-weight="700" fill="#db6015">A</text>
+                        <text x="222" y="30" font-size="15" font-weight="700" fill="#b8960a">B</text>
+                        <text x="150" y="232" font-size="15" font-weight="700" fill="var(--azul)"
+                            text-anchor="middle">C</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">Se generan <strong>7 regiones</strong> distintas
+                    que
+                    permiten representar todas las combinaciones posibles.</p>
+            </div>
+        </div>
+
+        <!-- S21: Tres conjuntos ej1 -->
+        <div class="slide">
+            <h2>Ejemplo: (A &#8745; B) &#8746; C</h2>
+            <div class="card">
+                <div class="enum" style="font-size:1em">A = {1,2,3,4} &nbsp; B = {3,4,5,6} &nbsp; C = {4,7,8}</div>
+                <h3 style="margin-top:14px">Paso 1: Encontrar A &#8745; B</h3>
+                <div class="enum">A &#8745; B = <span class="res">{3, 4}</span></div>
+                <h3 style="margin-top:10px">Paso 2: Unir con C</h3>
+                <div class="enum" style="text-align:center;margin:10px auto;padding:14px 24px">
+                    <div
+                        style="display:inline-grid;grid-template-columns:auto auto auto;column-gap:6px;row-gap:4px;align-items:baseline;text-align:left;font-family:'Courier New',monospace;font-size:1em">
+                        <span>(A &#8745; B) &#8746; C</span><span>=</span><span>{3,4} &#8746; {4,7,8}</span>
+                        <span></span><span>=</span><span class="res">{3, 4, 7, 8}</span>
+                    </div>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:12px">Primero resolvemos la operaci&#243;n dentro del
+                    par&#233;ntesis, luego aplicamos la uni&#243;n.</p>
+            </div>
+        </div>
+
+        <!-- S21b: Diagrama (A ∩ B) ∪ C -->
+        <div class="slide">
+            <h2>(A &#8745; B) &#8746; C &#8211; Diagrama de Venn</h2>
+            <div class="card">
+                <div class="enum" style="font-size:1em">A = {1,2,3,4} &nbsp; B = {3,4,5,6} &nbsp; C = {4,7,8}</div>
+                <p style="margin:12px 0 6px;font-size:1em">Se sombrea la <strong>intersección de A y B</strong> junto
+                    con <strong>todo C</strong>:</p>
+                <div class="venn-container">
+                    <svg width="340" height="270" viewBox="0 0 340 270">
+                        <rect x="5" y="5" width="330" height="260" rx="12" fill="none" stroke="var(--azul)"
+                            stroke-width="2" stroke-dasharray="6,4" />
+                        <text x="18" y="24" font-size="14" font-weight="700" fill="var(--azul)">U</text>
+                        <!-- Clip para intersección A∩B -->
+                        <defs>
+                            <clipPath id="clipA21b">
+                                <circle cx="130" cy="110" r="65" />
+                            </clipPath>
+                        </defs>
+                        <!-- Círculos base (sin relleno) -->
+                        <circle cx="130" cy="110" r="65" fill="none" stroke="#db6015" stroke-width="2.5" />
+                        <circle cx="210" cy="110" r="65" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <circle cx="170" cy="170" r="65" fill="none" stroke="#244b5a" stroke-width="2.5" />
+                        <!-- Sombra: intersección A∩B -->
+                        <circle cx="210" cy="110" r="65" fill="rgba(219,96,21,.3)" clip-path="url(#clipA21b)" />
+                        <!-- Sombra: todo C -->
+                        <circle cx="170" cy="170" r="65" fill="rgba(36,75,90,.25)" />
+                        <!-- Re-dibujar contornos -->
+                        <circle cx="130" cy="110" r="65" fill="none" stroke="#db6015" stroke-width="2.5" />
+                        <circle cx="210" cy="110" r="65" fill="none" stroke="#f7be00" stroke-width="2.5" />
+                        <circle cx="170" cy="170" r="65" fill="none" stroke="#244b5a" stroke-width="2.5" />
+                        <!-- Etiquetas fuera -->
+                        <text x="130" y="30" font-size="15" font-weight="700" fill="#db6015"
+                            text-anchor="middle">A</text>
+                        <text x="210" y="30" font-size="15" font-weight="700" fill="#b8960a"
+                            text-anchor="middle">B</text>
+                        <text x="170" y="252" font-size="15" font-weight="700" fill="var(--azul)"
+                            text-anchor="middle">C</text>
+                        <!-- Números -->
+                        <text x="92" y="105" font-size="14" fill="#999">1</text>
+                        <text x="92" y="125" font-size="14" fill="#999">2</text>
+                        <text x="160" y="95" font-size="14" fill="var(--azul)" font-weight="700"
+                            text-anchor="middle">3</text>
+                        <text x="175" y="130" font-size="14" fill="var(--azul)" font-weight="700"
+                            text-anchor="middle">4</text>
+                        <text x="245" y="105" font-size="14" fill="#999">5</text>
+                        <text x="245" y="125" font-size="14" fill="#999">6</text>
+                        <text x="140" y="195" font-size="14" fill="var(--azul)" font-weight="700">7</text>
+                        <text x="190" y="195" font-size="14" fill="var(--azul)" font-weight="700">8</text>
+                    </svg>
+                </div>
+                <p style="font-size:.95em;color:#555;margin-top:6px">La zona sombreada naranja = A &#8745; B. La zona
+                    sombreada azul = C.</p>
+                <p style="font-size:.95em;color:#555;margin-top:4px;text-align:center">Juntas representan <strong>(A
+                        &#8745; B) &#8746; C = {3, 4, 7, 8}</strong>.</p>
+            </div>
+        </div>
+
+        <!-- S22: Tres conjuntos ej2 -->
+        <div class="slide">
+            <h2>Ejemplo: A &#8745; B &#8745; C</h2>
+            <div class="card">
+                <div class="enum" style="font-size:1em">A = {1,2,3,4} &nbsp; B = {2,3,5} &nbsp; C = {3,6,7}</div>
+                <h3 style="margin-top:14px">Resultado:</h3>
+                <div class="enum">A &#8745; B &#8745; C = <span class="res">{3}</span></div>
+                <div class="example-box" style="margin-top:14px">
+                    <div class="ex-label">Explicaci&#243;n:</div>
+                    <p style="text-align:left">Solo el <strong>3</strong> est&#225; presente en los tres conjuntos al
+                        mismo
+                        tiempo. Es la <strong>regi&#243;n central</strong> del diagrama de Venn de tres conjuntos.</p>
+                </div>
+                <div class="venn-container" style="margin-top:10px">
+                    <svg width="220" height="195" viewBox="0 0 220 195">
+                        <circle cx="85" cy="75" r="48" fill="none" stroke="#db6015" stroke-width="2" />
+                        <circle cx="135" cy="75" r="48" fill="none" stroke="#f7be00" stroke-width="2" />
+                        <circle cx="110" cy="120" r="48" fill="none" stroke="#244b5a" stroke-width="2" />
+                        <text x="85" y="18" font-size="13" font-weight="700" fill="#db6015"
+                            text-anchor="middle">A</text>
+                        <text x="135" y="18" font-size="13" font-weight="700" fill="#b8960a"
+                            text-anchor="middle">B</text>
+                        <text x="110" y="185" font-size="13" font-weight="700" fill="var(--azul)"
+                            text-anchor="middle">C</text>
+                        <circle cx="110" cy="90" r="14" fill="rgba(46,134,89,.25)" stroke="none" />
+                        <text x="110" y="95" font-size="14" fill="var(--azul)" text-anchor="middle"
+                            font-weight="700">3</text>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <!-- S23: Aplicacion practica -->
+        <div class="slide">
+            <span class="emoji-big">&#9917;</span>
+            <h2>Aplicaci&#243;n Pr&#225;ctica</h2>
+            <div class="card">
+                <p style="font-size:1.1em;margin-bottom:12px">En una clase, los estudiantes practican deportes:</p>
+                <div class="kw-grid">
+                    <div class="kw-card"><strong>F&#250;tbol (F)</strong><span>{Ana, Luis, Pedro, Mar&#237;a}</span>
+                    </div>
+                    <div class="kw-card"><strong>Baloncesto (B)</strong><span>{Pedro, Mar&#237;a, Juan, Carla}</span>
+                    </div>
+                </div>
+                <h3 style="margin-top:16px;text-align:center">&#191;Qui&#233;nes practican ambos deportes?</h3>
+                <div class="enum" style="margin-top:10px">F &#8745; B = <span class="res">{Pedro, Mar&#237;a}</span>
+                </div>
+                <h3 style="margin-top:12px;text-align:center">&#191;Qui&#233;nes practican al menos un deporte?</h3>
+                <div class="enum" style="font-size:.95em">F &#8746; B = <span class="res">{Ana, Luis, Pedro, Mar&#237;a,
+                        Juan, Carla}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- S24: Actividad -->
+        <div class="slide">
+            <span class="emoji-big anim-pulse">&#127919;</span>
+            <h2>Actividad: Identifica la Operaci&#243;n</h2>
+            <div class="qbox">
+                <div class="q-item">
+                    <div class="q-text">1. Si A = {1,2,3} y B = {2,3,4}, &#191;cu&#225;l es A &#8746; B?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q1',false)">a) {2, 3}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q1',true)">b) {1, 2, 3, 4}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q1',false)">c) {1, 4}</button>
+                    </div>
+                    <div class="q-fb" id="q1_fb"></div>
+                    <button class="retry" id="q1_retry" onclick="retryQ('q1')">&#128260; Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">2. Si A = {a,b,c,d} y B = {c,d,e}, &#191;cu&#225;l es A &#8745; B?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q2',false)">a) {a, b, c, d, e}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q2',false)">b) {a, b}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q2',true)">c) {c, d}</button>
+                    </div>
+                    <div class="q-fb" id="q2_fb"></div>
+                    <button class="retry" id="q2_retry" onclick="retryQ('q2')">&#128260; Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">3. Si A = {1,2,3,4} y B = {3,4,5}, &#191;cu&#225;l es A &#8722; B?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'q3',true)">a) {1, 2}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q3',false)">b) {3, 4}</button>
+                        <button class="q-btn" onclick="checkQ(this,'q3',false)">c) {5}</button>
+                    </div>
+                    <div class="q-fb" id="q3_fb"></div>
+                    <button class="retry" id="q3_retry" onclick="retryQ('q3')">&#128260; Reintentar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- S25: Juego -->
+        <div class="slide">
+            <span class="emoji-big anim-pulse">&#127918;</span>
+            <h2>Explorador de Conjuntos</h2>
+            <p style="margin-bottom:12px;font-size:1em;color:#555">Observa el diagrama y selecciona qu&#233;
+                operaci&#243;n
+                representa la zona sombreada.</p>
+            <div class="qbox">
+                <div class="g-card">
+                    <div class="venn-container" style="margin:0 auto 8px">
+                        <svg width="200" height="130" viewBox="0 0 200 130">
+                            <rect x="3" y="3" width="194" height="124" rx="8" fill="none" stroke="var(--azul)"
+                                stroke-width="1.5" stroke-dasharray="4,3" />
+                            <circle cx="78" cy="68" r="42" fill="rgba(219,96,21,.3)" stroke="#db6015"
+                                stroke-width="2" />
+                            <circle cx="122" cy="68" r="42" fill="rgba(247,190,0,.3)" stroke="#f7be00"
+                                stroke-width="2" />
+                            <text x="42" y="24" font-size="12" font-weight="700" fill="#db6015">A</text>
+                            <text x="152" y="24" font-size="12" font-weight="700" fill="#b8960a">B</text>
+                        </svg>
+                    </div>
+                    <div class="g-expr">Ambos c&#237;rculos completamente sombreados</div>
+                    <div class="g-opts">
+                        <button onclick="checkG(this,'g1',true)">A &#8746; B</button>
+                        <button onclick="checkG(this,'g1',false)">A &#8745; B</button>
+                        <button onclick="checkG(this,'g1',false)">A &#8722; B</button>
+                    </div>
+                    <div class="g-fb" id="g1_fb"></div>
+                </div>
+                <div class="g-card">
+                    <div class="venn-container" style="margin:0 auto 8px">
+                        <svg width="200" height="130" viewBox="0 0 200 130">
+                            <rect x="3" y="3" width="194" height="124" rx="8" fill="none" stroke="var(--azul)"
+                                stroke-width="1.5" stroke-dasharray="4,3" />
+                            <defs>
+                                <clipPath id="gClipA">
+                                    <circle cx="78" cy="68" r="42" />
+                                </clipPath>
+                            </defs>
+                            <circle cx="78" cy="68" r="42" fill="none" stroke="#db6015" stroke-width="2" />
+                            <circle cx="122" cy="68" r="42" fill="none" stroke="#f7be00" stroke-width="2" />
+                            <circle cx="122" cy="68" r="42" fill="rgba(46,134,89,.3)" clip-path="url(#gClipA)" />
+                            <text x="42" y="24" font-size="12" font-weight="700" fill="#db6015">A</text>
+                            <text x="152" y="24" font-size="12" font-weight="700" fill="#b8960a">B</text>
+                        </svg>
+                    </div>
+                    <div class="g-expr">Solo la zona central sombreada</div>
+                    <div class="g-opts">
+                        <button onclick="checkG(this,'g2',false)">A &#8746; B</button>
+                        <button onclick="checkG(this,'g2',true)">A &#8745; B</button>
+                        <button onclick="checkG(this,'g2',false)">A &#9651; B</button>
+                    </div>
+                    <div class="g-fb" id="g2_fb"></div>
+                </div>
+                <div class="g-card">
+                    <div class="venn-container" style="margin:0 auto 8px">
+                        <svg width="200" height="130" viewBox="0 0 200 130">
+                            <rect x="3" y="3" width="194" height="124" rx="8" fill="rgba(153,57,33,.12)"
+                                stroke="var(--azul)" stroke-width="1.5" stroke-dasharray="4,3" />
+                            <circle cx="100" cy="68" r="42" fill="white" stroke="#db6015" stroke-width="2" />
+                            <text x="100" y="24" font-size="12" font-weight="700" fill="#db6015"
+                                text-anchor="middle">A</text>
+                        </svg>
+                    </div>
+                    <div class="g-expr">Sombreado fuera del c&#237;rculo</div>
+                    <div class="g-opts">
+                        <button onclick="checkG(this,'g3',false)">A &#8746; B</button>
+                        <button onclick="checkG(this,'g3',false)">A &#8722; B</button>
+                        <button onclick="checkG(this,'g3',true)">A&#7580;</button>
+                    </div>
+                    <div class="g-fb" id="g3_fb"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- S26: Repaso -->
+        <div class="slide">
+            <span class="emoji-big anim-pulse">&#128221;</span>
+            <h2>Repaso Final</h2>
+            <div class="qbox">
+                <div class="q-item">
+                    <div class="q-text">1. Si A = {2,4,6,8} y B = {1,2,3,4}, &#191;cu&#225;l es A &#8745; B?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'r1',false)">a) {1, 2, 3, 4, 6, 8}</button>
+                        <button class="q-btn" onclick="checkQ(this,'r1',true)">b) {2, 4}</button>
+                        <button class="q-btn" onclick="checkQ(this,'r1',false)">c) {6, 8}</button>
+                    </div>
+                    <div class="q-fb" id="r1_fb"></div>
+                    <button class="retry" id="r1_retry" onclick="retryQ('r1')">&#128260; Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">2. Si A={1,2,3}, B={2,3,4} y C={3,5}, &#191;cu&#225;l es A &#8745; B &#8745; C?
+                    </div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'r2',false)">a) {2, 3}</button>
+                        <button class="q-btn" onclick="checkQ(this,'r2',true)">b) {3}</button>
+                        <button class="q-btn" onclick="checkQ(this,'r2',false)">c) {1, 2, 3, 4, 5}</button>
+                    </div>
+                    <div class="q-fb" id="r2_fb"></div>
+                    <button class="retry" id="r2_retry" onclick="retryQ('r2')">&#128260; Reintentar</button>
+                </div>
+                <div class="q-item">
+                    <div class="q-text">3. En un diagrama de Venn, &#191;qu&#233; zona representa A &#9651; B?</div>
+                    <div class="q-opts">
+                        <button class="q-btn" onclick="checkQ(this,'r3',false)">a) Solo la zona central</button>
+                        <button class="q-btn" onclick="checkQ(this,'r3',true)">b) Las partes exclusivas de A y B (sin la
+                            intersecci&#243;n)</button>
+                        <button class="q-btn" onclick="checkQ(this,'r3',false)">c) Todo el rect&#225;ngulo
+                            universal</button>
+                    </div>
+                    <div class="q-fb" id="r3_fb"></div>
+                    <button class="retry" id="r3_retry" onclick="retryQ('r3')">&#128260; Reintentar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- S27: Metacognicion -->
+        <div class="slide">
+            <span class="emoji-big anim-float">&#129488;</span>
+            <h2>Metacognici&#243;n</h2>
+            <div class="card" style="text-align:left">
+                <h3>Reflexiona sobre tu aprendizaje:</h3>
+                <ul class="meta-list" style="margin-top:14px">
+                    <li><span class="ic">&#129300;</span> &#191;Qu&#233; operaci&#243;n entre conjuntos me resulta
+                        m&#225;s
+                        f&#225;cil?</li>
+                    <li><span class="ic">&#128202;</span> &#191;Cu&#225;l diagrama de Venn me cuesta m&#225;s
+                        interpretar?</li>
+                    <li><span class="ic">&#10004;</span> &#191;C&#243;mo puedo verificar mis respuestas en operaciones
+                        con
+                        conjuntos?</li>
+                </ul>
+                <p style="text-align:center;margin-top:20px;color:var(--naranja);font-weight:600">&#161;Reflexionar
+                    sobre lo que
+                    aprendemos nos ayuda a mejorar!</p>
+            </div>
+        </div>
+
+        <!-- S28: Cierre -->
+        <div class="slide">
+            <div class="card"
+                style="background:linear-gradient(135deg,var(--azul),#1a6b8a);color:#fff;text-align:center;padding:44px">
+                <span class="emoji-big anim-pulse" style="font-size:4em">&#127942;</span>
+                <h1 style="color:#fff;margin-top:10px">&#161;Excelente trabajo!</h1>
+                <div class="venn-container" style="margin:16px auto">
+                    <svg width="200" height="140" viewBox="0 0 200 140">
+                        <circle cx="75" cy="72" r="48" fill="rgba(219,96,21,.25)" stroke="#db6015" stroke-width="2" />
+                        <circle cx="125" cy="72" r="48" fill="rgba(247,190,0,.25)" stroke="#f7be00" stroke-width="2" />
+                        <text x="100" y="78" font-size="24" fill="#fff" text-anchor="middle"
+                            font-weight="700">&#10003;</text>
+                    </svg>
+                </div>
+                <p
+                    style="color:rgba(255,255,255,.95);font-size:1.2em;margin-top:14px;max-width:500px;margin-left:auto;margin-right:auto">
+                    "Los conjuntos nos ayudan a <strong>organizar</strong> y <strong>analizar</strong> relaciones entre
+                    elementos."</p>
+                <div
+                    style="margin-top:24px;padding:12px 28px;background:var(--amarillo);color:var(--azul);border-radius:14px;font-weight:700;font-size:1.1em;display:inline-block">
+                    COLEGIO ESCOLARIS &#8212; &#161;SIGUE ADELANTE!</div>
+            </div>
+        </div>
+
+    </div>
+
+    <button class="nav-arrow nav-left" id="prevBtn" onclick="go(-1)" disabled>&#9664;</button>
+    <button class="nav-arrow nav-right" id="nextBtn" onclick="go(1)">&#9654;</button>
+    <div class="progress-bar" id="progBar"></div>
+    <div class="slide-num" id="slideNum"></div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let cur = 0;
+        function go(d) {
+            const n = cur + d;
+            if (n < 0 || n >= slides.length) return;
+            slides[cur].classList.remove('active');
+            slides[cur].classList.add(d > 0 ? 'exit-left' : 'exit-right');
+            setTimeout(function () { slides[cur - d] && slides[cur - d].classList.remove('exit-left', 'exit-right') }, 500);
+            cur = n;
+            slides[cur].classList.remove('exit-left', 'exit-right');
+            slides[cur].classList.add('active');
+            slides[cur].scrollTop = 0;
+            upNav();
+        }
+        function upNav() {
+            document.getElementById('prevBtn').disabled = cur === 0;
+            document.getElementById('nextBtn').disabled = cur === slides.length - 1;
+            document.getElementById('progBar').style.width = (cur / (slides.length - 1) * 100) + '%';
+            document.getElementById('slideNum').textContent = (cur + 1) + ' / ' + slides.length;
+        }
+        upNav();
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'ArrowRight' || e.key === ' ') go(1);
+            if (e.key === 'ArrowLeft') go(-1);
+        });
+        function checkQ(btn, id, ok) {
+            var fb = document.getElementById(id + '_fb');
+            var rt = document.getElementById(id + '_retry');
+            var btns = btn.parentElement.querySelectorAll('.q-btn');
+            btns.forEach(function (b) { b.disabled = true; });
+            if (ok) {
+                btn.classList.add('ok');
+                fb.textContent = '\u2705 \u00a1Correcto! \u00a1Muy bien!';
+                fb.className = 'q-fb show good';
+            } else {
+                btn.classList.add('no');
+                fb.textContent = '\u274c Incorrecto. \u00a1Int\u00e9ntalo de nuevo!';
+                fb.className = 'q-fb show bad';
+                rt.style.display = 'block';
+            }
+        }
+        function retryQ(id) {
+            var fb = document.getElementById(id + '_fb');
+            var rt = document.getElementById(id + '_retry');
+            var item = fb.closest('.q-item');
+            var btns = item.querySelectorAll('.q-btn');
+            btns.forEach(function (b) { b.disabled = false; b.classList.remove('ok', 'no'); });
+            fb.className = 'q-fb'; fb.textContent = ''; rt.style.display = 'none';
+        }
+        function checkG(btn, id, ok) {
+            var fb = document.getElementById(id + '_fb');
+            var btns = btn.parentElement.querySelectorAll('button');
+            btns.forEach(function (b) { b.disabled = true; });
+            if (ok) {
+                btn.classList.add('ok');
+                fb.textContent = '\u2705 \u00a1Correcto!';
+                fb.style.color = '#2d8659';
+            } else {
+                btn.classList.add('no');
+                fb.textContent = '\u274c Incorrecto. Observa bien el sombreado.';
+                fb.style.color = 'var(--rojo)';
+                setTimeout(function () { btns.forEach(function (b) { b.disabled = false; b.classList.remove('ok', 'no'); }); fb.textContent = ''; }, 2000);
+            }
+        }
+    </script>
+</body>
+
+</html>
